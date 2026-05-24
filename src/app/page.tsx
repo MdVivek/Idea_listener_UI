@@ -9,12 +9,65 @@ export default function Home() {
   const [ideas, setIdeas] = useState<any[]>([]);
   const [search, setSearch] = useState("");
 
+  const [
+
+    showModal,
+    setShowModal
+
+  ]
+
+    =
+
+    useState(
+
+      false
+
+    );
+
+
+  const [
+
+    newIdea,
+    setNewIdea
+
+  ]
+
+    =
+
+    useState(
+
+      ""
+
+    );
+
+
+  const [
+
+    saving,
+    setSaving
+
+  ]
+
+    =
+
+    useState(
+
+      false
+
+    );
+
+
+
+
 
   useEffect(() => {
 
     fetchIdeas();
 
   }, []);
+
+
+
 
 
 
@@ -58,6 +111,208 @@ export default function Home() {
     );
 
   }
+
+
+
+
+
+
+
+
+  async function saveTypedIdea() {
+
+
+    if (
+
+      saving
+
+      ||
+
+      !newIdea.trim()
+
+    ) {
+
+      return;
+
+    }
+
+
+
+
+    setSaving(
+
+      true
+
+    );
+
+
+
+    const ideaText =
+
+      newIdea;
+
+
+
+    setShowModal(
+
+      false
+
+    );
+
+
+    setNewIdea(
+
+      ""
+
+    );
+
+
+
+
+
+    try {
+
+
+      const {
+
+        data,
+        error
+
+      }
+
+        =
+
+        await supabase
+
+          .from(
+
+            "ideas"
+
+          )
+
+          .insert({
+
+            transcript:
+
+              ideaText,
+
+            status:
+
+              "processing"
+
+          })
+
+          .select()
+
+          .single();
+
+
+
+
+
+      if (
+
+        error
+
+      ) {
+
+        throw error;
+
+      }
+
+
+
+
+
+      await fetch(
+
+        `${process.env.NEXT_PUBLIC_SUPABASE_URL}/functions/v1/process-text`,
+
+        {
+
+          method:
+
+            "POST",
+
+          headers: {
+
+            Authorization:
+
+              `Bearer ${process.env
+
+                .NEXT_PUBLIC_SUPABASE_ANON_KEY
+
+              }`,
+
+            "Content-Type":
+
+              "application/json"
+
+          },
+
+          body:
+
+            JSON.stringify({
+
+              idea_id:
+
+                data.id,
+
+              transcript:
+
+                ideaText
+
+            })
+
+        }
+
+      );
+
+
+
+
+
+      fetchIdeas();
+
+
+
+
+
+    } catch (
+
+    err
+
+    ) {
+
+
+      console.error(
+
+        err
+
+      );
+
+
+    }
+
+
+
+
+    setSaving(
+
+      false
+
+    );
+
+
+
+  }
+
+
+
+
+
+
+
 
 
   async function togglePin(
@@ -121,6 +376,12 @@ export default function Home() {
   }
 
 
+
+
+
+
+
+
   const filtered =
 
     ideas.filter(
@@ -159,6 +420,8 @@ export default function Home() {
 
 
 
+
+
   const pinned =
 
     filtered.filter(
@@ -167,6 +430,8 @@ export default function Home() {
 
     );
 
+
+
   const recent =
 
     filtered.filter(
@@ -174,6 +439,12 @@ export default function Home() {
       i => !i.pinned
 
     );
+
+
+
+
+
+
 
 
 
@@ -228,6 +499,7 @@ gap-4
         >
 
 
+
           <div className="font-medium text-lg">
 
             {
@@ -244,11 +516,17 @@ gap-4
 
 
 
-          <div className="text-sm text-gray-400 mt-2 line-clamp-2">
+
+
+          <div className="text-sm text-gray-400 mt-2">
 
             {
 
               idea.summary
+
+              ||
+
+              idea.transcript
 
               ||
 
@@ -257,6 +535,92 @@ gap-4
             }
 
           </div>
+
+
+
+
+
+
+
+
+          {
+
+            idea.tags?.length > 0 && (
+
+              <div
+
+                className="
+
+flex
+
+gap-2
+
+flex-wrap
+
+mt-3
+
+"
+
+              >
+
+                {
+
+                  idea.tags.map(
+
+                    (
+
+                      tag: string
+
+                    ) => (
+
+                      <span
+
+                        key={tag}
+
+                        className="
+
+text-xs
+
+px-3
+
+py-1
+
+rounded-full
+
+bg-violet-500/15
+
+text-violet-300
+
+"
+
+                      >
+
+                        #
+
+                        {
+
+                          tag
+
+                        }
+
+                      </span>
+
+                    )
+
+                  )
+
+                }
+
+              </div>
+
+            )
+
+          }
+
+
+
+
+
 
 
 
@@ -278,7 +642,14 @@ gap-4
 
 
 
+
         </Link>
+
+
+
+
+
+
 
         <button
 
@@ -297,7 +668,7 @@ gap-4
           }
 
 
-          className="text-xl hover:scale-125 transition"
+          className="text-xl hover:scale-125"
 
         >
 
@@ -325,6 +696,14 @@ gap-4
 
   }
 
+
+
+
+
+
+
+
+
   return (
 
     <div className="min-h-screen bg-gradient-to-b from-[#171923] to-[#0f1117] text-white">
@@ -333,12 +712,19 @@ gap-4
       <div className="max-w-3xl mx-auto px-5 py-10">
 
 
+
+
+
+
         <div className="flex justify-between items-center mb-10">
 
 
-          <h1
+          <div>
 
-            className="
+
+            <h1
+
+              className="
 
 text-3xl
 
@@ -350,31 +736,73 @@ italic
 
 font-semibold
 
-tracking-tight
+"
+
+            >
+
+              Idea Listener
+
+            </h1>
+
+
+
+            <div className="text-gray-400 mt-2">
+
+              {ideas.length} ideas
+
+            </div>
+
+
+          </div>
+
+
+
+
+
+
+
+          <button
+
+            onClick={
+
+              () =>
+
+                setShowModal(
+
+                  true
+
+                )
+
+            }
+
+
+            className="
+
+bg-violet-600
+
+px-4
+
+py-2
+
+rounded-2xl
 
 "
 
           >
 
-            Idea Listener
+            + New Idea
 
-          </h1>
+          </button>
 
-
-          <div className="text-gray-400">
-
-            {
-
-              ideas.length
-
-            }
-
-            {" "}Ideas
-
-          </div>
 
 
         </div>
+
+
+
+
+
+
 
 
         <input
@@ -411,13 +839,17 @@ p-4
 
 mb-10
 
-focus:border-violet-500
-
-outline-none
-
 "
 
         />
+
+
+
+
+
+
+
+
 
 
         {
@@ -461,11 +893,23 @@ outline-none
 
         }
 
+
+
+
+
+
+
+
+
+
+
         <div className="uppercase text-xs tracking-widest text-gray-500 mb-4">
 
           Recent
 
         </div>
+
+
 
 
         <div className="space-y-4">
@@ -489,6 +933,238 @@ outline-none
           }
 
         </div>
+
+
+
+
+
+
+
+
+
+
+        {
+
+          showModal && (
+
+            <div
+
+              className="
+
+fixed
+
+inset-0
+
+bg-black/60
+
+flex
+
+justify-center
+
+items-center
+
+px-4
+
+"
+
+            >
+
+
+
+              <div
+
+                className="
+
+bg-[#1b1e28]
+
+rounded-3xl
+
+p-6
+
+w-full
+
+max-w-xl
+
+"
+
+              >
+
+
+
+                <h2
+
+                  className="
+
+text-2xl
+
+font-serif
+
+mb-6
+
+"
+
+                >
+
+                  New Idea
+
+                </h2>
+
+
+
+
+
+
+
+
+                <textarea
+
+                  value={
+
+                    newIdea
+
+                  }
+
+
+                  onChange={
+
+                    e =>
+
+                      setNewIdea(
+
+                        e.target.value
+
+                      )
+
+                  }
+
+
+                  rows={8}
+
+
+                  placeholder="Type your idea..."
+
+
+                  className="
+
+w-full
+
+bg-[#111]
+
+rounded-2xl
+
+p-4
+
+mb-6
+
+"
+
+                />
+
+
+
+
+
+
+
+
+                <div className="flex justify-end gap-4">
+
+
+
+                  <button
+
+                    onClick={
+
+                      () =>
+
+                        setShowModal(
+
+                          false
+
+                        )
+
+                    }
+
+                  >
+
+                    Cancel
+
+                  </button>
+
+
+
+
+
+
+
+
+                  <button
+
+                    disabled={
+
+                      saving
+
+                    }
+
+                    onClick={
+
+                      saveTypedIdea
+
+                    }
+
+                    className="
+
+bg-violet-600
+
+px-4
+
+py-2
+
+rounded-xl
+
+disabled:opacity-50
+
+"
+
+                  >
+
+                    {
+
+                      saving
+
+                        ?
+
+                        "Saving..."
+
+                        :
+
+                        "Save"
+
+                    }
+
+                  </button>
+
+
+
+                </div>
+
+
+
+              </div>
+
+
+
+            </div>
+
+          )
+
+        }
+
+
+
+
+
+
 
       </div>
 

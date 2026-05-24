@@ -2,121 +2,121 @@
 
 import {
 
-    use,
-    useEffect,
-    useState
+use,
+useEffect,
+useState
 
 }
 
-    from "react";
+from "react";
 
 import {
 
-    supabase
+supabase
 
 }
 
-    from "@/lib/supabase";
+from "@/lib/supabase";
 
 
 export default function IdeaPage({
 
-    params
+params
 
-}: {
+}:{
 
-    params:
+params:
 
-    Promise<{
+Promise<{
 
-        id: string
+id:string
 
-    }>
+}>
 
-}) {
+}){
 
 
-    const {
+const {
 
-        id
+id
 
-    }
+}
 
-        =
+=
 
-        use(
-            params
-        );
+use(
+params
+);
 
 
-    const [
+const [
 
-        idea,
-        setIdea
+idea,
+setIdea
 
-    ]
+]
 
-        =
+=
 
-        useState<any>(
-            null
-        );
+useState<any>(
+null
+);
 
 
 
 
 
-    useEffect(
+useEffect(
 
-        () => {
+()=>{
 
-            fetchIdea();
+fetchIdea();
 
-        },
+},
 
-        []
+[]
 
-    );
+);
 
 
 
 
 
-    async function fetchIdea() {
+async function fetchIdea(){
 
-        const {
+const {
 
-            data
+data
 
-        }
+}
 
-            =
+=
 
-            await supabase
+await supabase
 
-                .from(
-                    "ideas"
-                )
+.from(
+"ideas"
+)
 
-                .select("*")
+.select("*")
 
-                .eq(
+.eq(
 
-                    "id",
+"id",
 
-                    id
+id
 
-                )
+)
 
-                .single();
+.single();
 
 
 
-        setIdea(
-            data
-        );
+setIdea(
+data
+);
 
-    }
+}
 
 
 
@@ -124,170 +124,173 @@ export default function IdeaPage({
 
 
 
-    async function saveIdea() {
+async function saveIdea(){
 
-        await supabase
+await supabase
 
-            .from("ideas")
+.from("ideas")
 
-            .update({
+.update({
 
-                title:
-                    idea.title,
+title:
+idea.title,
 
-                summary:
-                    idea.summary,
+summary:
+idea.summary,
 
-                transcript:
-                    idea.transcript,
+transcript:
+idea.transcript,
 
-                notes:
-                    idea.notes,
+notes:
+idea.notes,
 
-                edited_at:
+tags:
+idea.tags,
 
-                    new Date()
+edited_at:
 
-            })
+new Date()
 
-            .eq(
+})
 
-                "id",
+.eq(
 
-                id
-            );
+"id",
 
+id
+);
 
-        alert(
 
-            "Saved"
+alert(
 
-        );
+"Saved"
 
-    }
+);
 
+}
 
 
 
 
 
-    async function togglePin() {
 
-        await supabase
+async function togglePin(){
 
-            .from("ideas")
+await supabase
 
-            .update({
+.from("ideas")
 
-                pinned:
+.update({
 
-                    !idea.pinned
+pinned:
 
-            })
+!idea.pinned
 
-            .eq(
+})
 
-                "id",
+.eq(
 
-                id
+"id",
 
-            );
+id
 
+);
 
-        setIdea({
 
-            ...idea,
+setIdea({
 
-            pinned:
+...idea,
 
-                !idea.pinned
+pinned:
 
-        });
+!idea.pinned
 
+});
 
-    }
 
+}
 
 
 
 
 
-    async function deleteIdea() {
 
-        if (
+async function deleteIdea(){
 
-            !confirm(
+if(
 
-                "Delete?"
+!confirm(
 
-            )
+"Delete?"
 
-        )
+)
 
-            return;
+)
 
+return;
 
-        await supabase
 
-            .from("ideas")
+await supabase
 
-            .delete()
+.from("ideas")
 
-            .eq(
+.delete()
 
-                "id",
+.eq(
 
-                id
+"id",
 
-            );
+id
 
+);
 
-        window.location.href = "/";
 
-    }
+window.location.href="/";
 
+}
 
 
 
 
-    if (
 
-        !idea
+if(
 
-    )
+!idea
 
-        return (
+)
 
-            <div>
+return(
 
-                Loading...
+<div>
 
-            </div>
+Loading...
 
-        );
+</div>
 
+);
 
 
 
 
 
-    return (
 
-        <div className="min-h-screen bg-gradient-to-b from-[#171923] to-[#0f1117] text-white">
+return(
 
+<div className="min-h-screen bg-gradient-to-b from-[#171923] to-[#0f1117] text-white">
 
-            <div className="max-w-5xl mx-auto px-5 py-10">
 
+<div className="max-w-5xl mx-auto px-5 py-10">
 
 
 
 
-                <div className="mb-10">
 
+<div className="mb-10">
 
-                    <h1
 
-                        className="
+<h1
+
+className="
 
 text-3xl
 
@@ -299,157 +302,232 @@ italic
 
 "
 
-                    >
+>
 
-                        Edit Idea
+Edit Idea
 
-                    </h1>
+</h1>
 
 
 
 
-                    <div
+<div
 
-                        className=
+className=
 
-                        "text-sm text-gray-400 mt-4 space-y-1"
+"text-sm text-gray-400 mt-4 space-y-1"
 
-                    >
+>
 
 
-                        <div>
+<div>
 
-                            Created:
+Created:
 
-                            {
+{
 
-                                new Date(
+new Date(
 
-                                    idea.created_at
+idea.created_at
 
-                                )
+)
 
-                                    .toLocaleString( [],
-                                        {
+.toLocaleString(
 
-                                            year:
-                                                "numeric",
+[],
 
-                                            month:
-                                                "short",
+{
 
-                                            day:
-                                                "numeric",
+year:"numeric",
 
-                                            hour:
-                                                "2-digit",
+month:"short",
 
-                                            minute:
-                                                "2-digit"
+day:"numeric",
 
-                                        }
-                                    )
+hour:"2-digit",
 
-                            }
+minute:"2-digit"
 
-                        </div>
+}
 
+)
 
+}
 
+</div>
 
-                        {
 
-                            idea.edited_at && (
 
-                                <div>
 
-                                    Edited:
+{
 
-                                    {
+idea.edited_at && (
 
-                                        new Date(
+<div>
 
-                                            idea.edited_at
+Edited:
 
-                                        )
+{
 
-                                            .toLocaleString( [],
+new Date(
 
-                                                {
+idea.edited_at
 
-                                                    year:
-                                                        "numeric",
+)
 
-                                                    month:
-                                                        "short",
+.toLocaleString(
 
-                                                    day:
-                                                        "numeric",
+[],
 
-                                                    hour:
-                                                        "2-digit",
+{
 
-                                                    minute:
-                                                        "2-digit"
+year:"numeric",
 
-                                                }
-                                            )
+month:"short",
 
-                                    }
+day:"numeric",
 
-                                </div>
+hour:"2-digit",
 
-                            )
+minute:"2-digit"
 
-                        }
+}
 
+)
 
+}
 
-                    </div>
+</div>
 
+)
 
+}
 
-                </div>
 
 
 
 
+{
 
+idea.tags?.length > 0 && (
 
+<div
 
+className="
 
+flex
 
-                <input
+gap-2
 
-                    value={
+mt-4
 
-                        idea.title
+flex-wrap
 
-                        ||
+"
 
-                        ""
+>
 
-                    }
+{
 
+idea.tags.map(
 
-                    onChange={
+(
 
-                        e =>
+tag:string
 
-                            setIdea({
+)=>(
 
-                                ...idea,
+<div
 
-                                title:
+key={tag}
 
-                                    e.target.value
+className="
 
-                            })
+px-3
 
-                    }
+py-1
 
+bg-violet-500/15
 
-                    className="
+rounded-full
+
+text-sm
+
+text-violet-300
+
+"
+
+>
+
+#
+
+{
+
+tag
+
+}
+
+</div>
+
+)
+
+)
+
+}
+
+</div>
+
+)
+
+}
+
+
+
+</div>
+
+
+
+</div>
+
+
+
+
+
+
+
+
+
+<input
+
+value={
+
+idea.title
+
+||
+
+""
+
+}
+
+
+onChange={
+
+e=>
+
+setIdea({
+
+...idea,
+
+title:
+
+e.target.value
+
+})
+
+}
+
+
+className="
 
 w-full
 
@@ -471,7 +549,7 @@ font-medium
 
 "
 
-                />
+/>
 
 
 
@@ -480,57 +558,57 @@ font-medium
 
 
 
-                <div className="grid md:grid-cols-2 gap-8">
+<div className="grid md:grid-cols-2 gap-8">
 
 
 
 
 
-                    <div>
+<div>
 
 
-                        <div className="text-sm text-gray-400 mb-2">
+<div className="text-sm text-gray-400 mb-2">
 
-                            Summary
+Summary
 
-                        </div>
+</div>
 
 
-                        <textarea
+<textarea
 
-                            value={
+value={
 
-                                idea.summary
+idea.summary
 
-                                ||
+||
 
-                                ""
+""
 
-                            }
+}
 
 
-                            onChange={
+onChange={
 
-                                e =>
+e=>
 
-                                    setIdea({
+setIdea({
 
-                                        ...idea,
+...idea,
 
-                                        summary:
+summary:
 
-                                            e.target.value
+e.target.value
 
-                                    })
+})
 
-                            }
+}
 
 
-                            rows={8}
+rows={8}
 
-                            className="w-full bg-[#1b1e28] rounded-2xl p-5 border border-[#2b3145]"
+className="w-full bg-[#1b1e28] rounded-2xl p-5 border border-[#2b3145]"
 
-                        />
+/>
 
 
 
@@ -538,51 +616,51 @@ font-medium
 
 
 
-                        <div className="text-sm text-gray-400 mt-8 mb-2">
+<div className="text-sm text-gray-400 mt-8 mb-2">
 
-                            Notes
+Notes
 
-                        </div>
+</div>
 
 
-                        <textarea
+<textarea
 
-                            value={
+value={
 
-                                idea.notes
+idea.notes
 
-                                ||
+||
 
-                                ""
+""
 
-                            }
+}
 
 
-                            onChange={
+onChange={
 
-                                e =>
+e=>
 
-                                    setIdea({
+setIdea({
 
-                                        ...idea,
+...idea,
 
-                                        notes:
+notes:
 
-                                            e.target.value
+e.target.value
 
-                                    })
+})
 
-                            }
+}
 
 
-                            rows={8}
+rows={8}
 
-                            className="w-full bg-[#1b1e28] rounded-2xl p-5 border border-[#2b3145]"
+className="w-full bg-[#1b1e28] rounded-2xl p-5 border border-[#2b3145]"
 
-                        />
+/>
 
 
-                    </div>
+</div>
 
 
 
@@ -592,60 +670,60 @@ font-medium
 
 
 
-                    <div>
+<div>
 
 
-                        <div className="text-sm text-gray-400 mb-2">
+<div className="text-sm text-gray-400 mb-2">
 
-                            Transcript
+Transcript
 
-                        </div>
+</div>
 
 
-                        <textarea
+<textarea
 
-                            value={
+value={
 
-                                idea.transcript
+idea.transcript
 
-                                ||
+||
 
-                                ""
+""
 
-                            }
+}
 
 
-                            onChange={
+onChange={
 
-                                e =>
+e=>
 
-                                    setIdea({
+setIdea({
 
-                                        ...idea,
+...idea,
 
-                                        transcript:
+transcript:
 
-                                            e.target.value
+e.target.value
 
-                                    })
+})
 
-                            }
+}
 
 
-                            rows={24}
+rows={24}
 
-                            className="w-full bg-[#1b1e28] rounded-2xl p-5 border border-[#2b3145]"
+className="w-full bg-[#1b1e28] rounded-2xl p-5 border border-[#2b3145]"
 
-                        />
+/>
 
 
 
-                    </div>
+</div>
 
 
 
 
-                </div>
+</div>
 
 
 
@@ -656,77 +734,77 @@ font-medium
 
 
 
-                <div className="flex gap-4 mt-10 flex-wrap">
+<div className="flex gap-4 mt-10 flex-wrap">
 
 
-                    <button
+<button
 
-                        onClick={saveIdea}
+onClick={saveIdea}
 
-                        className="bg-violet-600 px-5 py-3 rounded-2xl"
+className="bg-violet-600 px-5 py-3 rounded-2xl"
 
-                    >
+>
 
-                        Save
+Save
 
-                    </button>
+</button>
 
 
 
 
 
-                    <button
+<button
 
-                        onClick={togglePin}
+onClick={togglePin}
 
-                        className="bg-yellow-600 px-5 py-3 rounded-2xl"
+className="bg-yellow-600 px-5 py-3 rounded-2xl"
 
-                    >
+>
 
-                        {
+{
 
-                            idea.pinned
+idea.pinned
 
-                                ?
+?
 
-                                "Unpin"
+"Unpin"
 
-                                :
+:
 
-                                "Pin"
+"Pin"
 
-                        }
+}
 
-                    </button>
+</button>
 
 
 
 
 
 
-                    <button
+<button
 
-                        onClick={deleteIdea}
+onClick={deleteIdea}
 
-                        className="bg-red-600 px-5 py-3 rounded-2xl"
+className="bg-red-600 px-5 py-3 rounded-2xl"
 
-                    >
+>
 
-                        Delete
+Delete
 
-                    </button>
+</button>
 
 
 
-                </div>
+</div>
 
 
 
 
-            </div>
+</div>
 
-        </div>
+</div>
 
-    )
+)
 
 }
