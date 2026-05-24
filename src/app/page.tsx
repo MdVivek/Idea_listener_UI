@@ -62,11 +62,42 @@ export default function Home() {
 
   useEffect(() => {
 
+    checkAuth();
+
     fetchIdeas();
 
   }, []);
 
 
+  async function checkAuth() {
+
+
+    const {
+
+      data
+
+    }
+
+      =
+
+      await supabase.auth.getUser();
+
+
+
+    if (
+
+      !data.user
+
+    ) {
+
+      window.location.href =
+
+        "/login";
+
+    }
+
+
+  }
 
 
 
